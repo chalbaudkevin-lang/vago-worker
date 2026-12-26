@@ -14,7 +14,8 @@ export default {
       method: request.method,
       headers: {
         'Content-Type': request.headers.get('content-type') || 'application/json',
-        'Authorization': request.headers.get('authorization') || ''
+        'Authorization': request.headers.get('authorization') || '',
+        'User-Agent': 'v-aGo-App/1.0 (https://github.com/chalbaudkevin-lang/v-aGo)' // <-- ESTA LÍNEA ES LA CLAVE
       },
       body: b
     });
