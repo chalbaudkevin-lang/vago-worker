@@ -1,24 +1,28 @@
 export default {
   async fetch(request) {
-    const u = new URL(request.url);
-    const raw = u.searchParams.get('url');
-    if (!raw) return new Response('Falta url', { status: 400 });
-    const target = decodeURIComponent(raw);
     const h = {
       'Access-Control-Allow-Origin': '*',
       'Access-Control-Allow-Methods': 'GET,POST,OPTIONS',
       'Access-Control-Allow-Headers': '*'
     };
     if (request.method === 'OPTIONS') return new Response(null, { headers: h });
-    const b = request.method === 'POST' ? await request.text() : undefined;
+
+    let target;
+    if (request.method === 'POST') {
+      const body = await request.text();
+      try { target = JSON.parse(body).url; } catch { target = body; }
+    } else {
+      const u = new URL(request.url);
+      target = u.searchParams.get('url');
+    }
+    if (!target) return new Response('Falta url', { status: 400 });
+
     const r = await fetch(target, {
-      method: request.method,
+      method: 'GET',
       headers: {
-        'Content-Type': request.headers.get('content-type') || 'application/json',
-        'Authorization': request.headers.get('authorization') || '',
+        'Content-Type': 'application/json',
         'User-Agent': 'v-aGo-App/1.0'
-      },
-      body: b
+      }
     });
     const d = await r.text();
     return new Response(d, {
